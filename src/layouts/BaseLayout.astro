@@ -1,0 +1,71 @@
+---
+import '../styles/global.css';
+import { SITE_TITLE, SITE_TAGLINE, SITE_DESCRIPTION, GITHUB_URL } from '../consts';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  type?: 'website' | 'article';
+}
+
+const {
+  title,
+  description = SITE_DESCRIPTION,
+  image = '/opengraph_logo.png',
+  type = 'website',
+} = Astro.props;
+
+const pageTitle = title ? `${title} · ${SITE_TITLE}` : `${SITE_TITLE}${SITE_TAGLINE}`;
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL(image, Astro.site);
+const currentPath = Astro.url.pathname;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalURL} />
+    <link rel="icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="144x144" href="/apple-touch-icon-144-precomposed.png" />
+    <link rel="alternate" type="application/rss+xml" title={SITE_TITLE} href="/feed.xml" />
+
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:type" content={type} />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:description" content={description} />
+    <meta property="og:site_name" content={SITE_TITLE} />
+  </head>
+  <body>
+    <header class="site-header" data-pagefind-ignore>
+      <div class="container header-inner">
+        <a class="site-title" href="/">
+          {SITE_TITLE} <small>{SITE_TAGLINE}</small>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="/" class={currentPath === '/' ? 'active' : ''}>Home</a>
+          <a href="/tags/" class={currentPath.startsWith('/tags') ? 'active' : ''}>Tags</a>
+          <a href="/search/" class={currentPath.startsWith('/search') ? 'active' : ''}>Search</a>
+          <a href="/about/" class={currentPath.startsWith('/about') ? 'active' : ''}>About</a>
+          <a href="/feed.xml">RSS</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      <slot />
+    </main>
+
+    <footer class="site-footer" data-pagefind-ignore>
+      <div class="container">
+        &copy; {new Date().getFullYear()} {SITE_TITLE} &middot;{' '}
+        <a href={GITHUB_URL} rel="noopener noreferrer" target="_blank">GitHub</a>
+      </div>
+    </footer>
+  </body>
+</html>

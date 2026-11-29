@@ -1,0 +1,31 @@
+---
+import { DISQUS_SHORTNAME } from '../consts';
+
+interface Props {
+  identifier: string;
+  url: string;
+}
+
+const { identifier, url } = Astro.props;
+---
+
+<section class="comments-section" data-pagefind-ignore>
+  <div id="disqus_thread"></div>
+  <script is:inline define:vars={{ shortname: DISQUS_SHORTNAME, identifier, url }}>
+    var disqus_config = function () {
+      this.page.url = url;
+      this.page.identifier = identifier;
+    };
+    var disqus_shortname = shortname;
+    var disqus_identifier = identifier;
+    (function () {
+      var d = document, s = d.createElement('script');
+      s.src = 'https://' + shortname + '.disqus.com/embed.js';
+      s.setAttribute('data-timestamp', String(+new Date()));
+      (d.head || d.body).appendChild(s);
+    })();
+  </script>
+  <noscript>
+    Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a>
+  </noscript>
+</section>

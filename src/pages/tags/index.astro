@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getSortedPosts } from '../../utils/posts';
+
+const posts = await getSortedPosts();
+const tagCounts = new Map<string, number>();
+
+for (const post of posts) {
+  for (const tag of post.data.tags) {
+    tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+  }
+}
+
+const sortedTags = [...tagCounts.entries()].sort((a, b) =>
+  a[0].localeCompare(b[0])
+);
+---
+
+<BaseLayout title="Tags" description="All blog tags">
+  <h1>Tags</h1>
+  <div class="tag-list" style="gap: 0.5rem; margin-top: 1rem;">
+    {sortedTags.map(([tag, count]) => (
+      <a class="tag" href={`/tags/${encodeURIComponent(tag)}/`} style="font-size: 0.9rem; padding: 0.25rem 0.7rem;">
+        #{tag} ({count})
+      </a>
+    ))}
+  </div>
+</BaseLayout>

@@ -1,3 +1,4 @@
-# Ignore docs files
-_site
-Gemfile.lock
+node_modules/
+dist/
+.astro/
+.DS_Store

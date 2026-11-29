@@ -1,0 +1,46 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostList from '../components/PostList.astro';
+import { POSTS_PER_PAGE } from '../consts';
+import { getSortedPosts, type BlogPost } from '../utils/posts';
+
+export async function getStaticPaths() {
+  const allPosts = await getSortedPosts();
+  const totalPages = Math.ceil(allPosts.length / POSTS_PER_PAGE);
+  const paths = [];
+
+  for (let page = 2; page <= totalPages; page++) {
+    const start = (page - 1) * POSTS_PER_PAGE;
+    paths.push({
+      params: { page: String(page) },
+      props: {
+        posts: allPosts.slice(start, start + POSTS_PER_PAGE),
+        currentPage: page,
+        totalPages,
+      },
+    });
+  }
+
+  return paths;
+}
+
+interface Props {
+  posts: BlogPost[];
+  currentPage: number;
+  totalPages: number;
+}
+
+const { posts, currentPage, totalPages } = Astro.props;
+const prevHref = currentPage === 2 ? '/' : `/page${currentPage - 1}/`;
+const nextHref = currentPage < totalPages ? `/page${currentPage + 1}/` : null;
+---
+
+<BaseLayout title={`Page ${currentPage}`}>
+  <PostList posts={posts} />
+
+  <nav class="pagination" aria-label="Pagination">
+    <a href={prevHref}>&larr; Newer</a>
+    <span>Page {currentPage} of {totalPages}</span>
+    {nextHref ? <a href={nextHref}>Older &rarr;</a> : <span></span>}
+  </nav>
+</BaseLayout>

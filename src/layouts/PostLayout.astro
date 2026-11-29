@@ -1,0 +1,41 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Disqus from '../components/Disqus.astro';
+import { formatDate, getExcerpt, type BlogPost } from '../utils/posts';
+
+interface Props {
+  post: BlogPost;
+}
+
+const { post } = Astro.props;
+const { title, date, updateDate, tags, thumbnail, comment } = post.data;
+const description = getExcerpt(post);
+const identifier = `/${post.slug}/`;
+const canonicalUrl = new URL(identifier, Astro.site).toString();
+---
+
+<BaseLayout title={title} description={description} image={thumbnail} type="article">
+  <article data-pagefind-body>
+    <header>
+      <h1 data-pagefind-meta="title">{title}</h1>
+      <div class="post-meta">
+        <time datetime={date.toISOString()}>{formatDate(date)}</time>
+        {updateDate && (
+          <span>(Updated {formatDate(updateDate)})</span>
+        )}
+        {tags.length > 0 && (
+          <span class="tag-list">
+            {tags.map((tag) => (
+              <a class="tag" href={`/tags/${encodeURIComponent(tag)}/`}>#{tag}</a>
+            ))}
+          </span>
+        )}
+      </div>
+    </header>
+    <div class="post-content">
+      <slot />
+    </div>
+  </article>
+
+  {comment && <Disqus identifier={identifier} url={canonicalUrl} />}
+</BaseLayout>

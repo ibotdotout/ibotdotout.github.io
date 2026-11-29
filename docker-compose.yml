@@ -1,7 +1,0 @@
-jekyll:
-  build: .
-  command: jekyll serve --safe
-  volumes:
-   - .:/src
-  ports:
-   - "80:4000"

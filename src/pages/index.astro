@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostList from '../components/PostList.astro';
+import { POSTS_PER_PAGE } from '../consts';
+import { getSortedPosts } from '../utils/posts';
+
+const allPosts = await getSortedPosts();
+const posts = allPosts.slice(0, POSTS_PER_PAGE);
+const totalPages = Math.ceil(allPosts.length / POSTS_PER_PAGE);
+---
+
+<BaseLayout>
+  <PostList posts={posts} />
+
+  {totalPages > 1 && (
+    <nav class="pagination" aria-label="Pagination">
+      <span></span>
+      <span>Page 1 of {totalPages}</span>
+      <a href="/page2/">Older &rarr;</a>
+    </nav>
+  )}
+</BaseLayout>
