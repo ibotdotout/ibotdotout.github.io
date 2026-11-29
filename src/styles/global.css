@@ -11,7 +11,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --bg: #121417;
     --surface: #1a1d21;
     --text: #d4d8dd;
@@ -21,6 +21,17 @@
     --border: #2a2f36;
     --code-bg: #1e2228;
   }
+}
+
+:root[data-theme="dark"] {
+  --bg: #121417;
+  --surface: #1a1d21;
+  --text: #d4d8dd;
+  --text-muted: #9aa2ac;
+  --heading: #f1f3f5;
+  --link: #58a6ff;
+  --border: #2a2f36;
+  --code-bg: #1e2228;
 }
 
 *,
@@ -239,4 +250,104 @@ hr {
   margin-top: 3rem;
   padding-top: 2rem;
   border-top: 1px solid var(--border);
+}
+
+/* Theme toggle */
+.theme-toggle {
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 0.85rem;
+  padding: 0.15rem 0.5rem;
+  line-height: 1.4;
+}
+
+.theme-toggle:hover {
+  color: var(--heading);
+  border-color: var(--link);
+}
+
+/* Table of contents */
+.toc {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.75rem 1rem;
+  margin: 1.25rem 0 1.75rem;
+  font-size: 0.9rem;
+}
+
+.toc summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--heading);
+}
+
+.toc ul {
+  margin: 0.5rem 0 0;
+  padding-left: 1.25rem;
+}
+
+.toc li.depth-3 {
+  margin-left: 1rem;
+}
+
+/* Previous / Next post navigation */
+.post-nav {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 1rem;
+  margin-top: 2.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.9rem;
+}
+
+.post-nav a {
+  display: block;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.post-nav a:hover {
+  border-color: var(--link);
+  text-decoration: none;
+}
+
+.post-nav-label {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.post-nav-next {
+  text-align: right;
+}
+
+/* Code block copy button */
+.code-wrapper {
+  position: relative;
+}
+
+.copy-btn {
+  position: absolute;
+  top: 0.45rem;
+  right: 0.45rem;
+  background: var(--surface);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-size: 0.75rem;
+  padding: 0.15rem 0.45rem;
+  cursor: pointer;
+  opacity: 0.85;
+}
+
+.copy-btn:hover {
+  opacity: 1;
+  color: var(--heading);
+  border-color: var(--link);
 }

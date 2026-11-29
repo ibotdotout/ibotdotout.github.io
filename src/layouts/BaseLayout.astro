@@ -40,6 +40,15 @@ const currentPath = Astro.url.pathname;
     <meta property="og:image" content={ogImage} />
     <meta property="og:description" content={description} />
     <meta property="og:site_name" content={SITE_TITLE} />
+
+    <script is:inline>
+      (function () {
+        var saved = localStorage.getItem('theme');
+        if (saved === 'light' || saved === 'dark') {
+          document.documentElement.setAttribute('data-theme', saved);
+        }
+      })();
+    </script>
   </head>
   <body>
     <header class="site-header" data-pagefind-ignore>
@@ -53,6 +62,9 @@ const currentPath = Astro.url.pathname;
           <a href="/search/" class={currentPath.startsWith('/search') ? 'active' : ''}>Search</a>
           <a href="/about/" class={currentPath.startsWith('/about') ? 'active' : ''}>About</a>
           <a href="/feed.xml">RSS</a>
+          <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Toggle color theme">
+            Theme
+          </button>
         </nav>
       </div>
     </header>
@@ -67,5 +79,27 @@ const currentPath = Astro.url.pathname;
         <a href={GITHUB_URL} rel="noopener noreferrer" target="_blank">GitHub</a>
       </div>
     </footer>
+
+    <script is:inline>
+      (function () {
+        var btn = document.getElementById('theme-toggle');
+        if (!btn) return;
+        function isDark() {
+          var attr = document.documentElement.getAttribute('data-theme');
+          if (attr) return attr === 'dark';
+          return window.matchMedia('(prefers-color-scheme: dark)').matches;
+        }
+        function syncLabel() {
+          btn.textContent = isDark() ? 'Light' : 'Dark';
+        }
+        syncLabel();
+        btn.addEventListener('click', function () {
+          var next = isDark() ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', next);
+          localStorage.setItem('theme', next);
+          syncLabel();
+        });
+      })();
+    </script>
   </body>
 </html>

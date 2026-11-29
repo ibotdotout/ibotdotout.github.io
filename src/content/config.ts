@@ -17,6 +17,7 @@ const blog = defineCollection({
     excerpt: z.string().optional(),
     thumbnail: z.string().optional(),
     comment: z.boolean().default(true),
+    draft: z.boolean().default(false),
   }),
 });
 

@@ -1,15 +1,21 @@
 ---
+import type { MarkdownHeading } from 'astro';
 import BaseLayout from './BaseLayout.astro';
 import Disqus from '../components/Disqus.astro';
-import { formatDate, getExcerpt, type BlogPost } from '../utils/posts';
+import { formatDate, getExcerpt, getReadingTime, type BlogPost } from '../utils/posts';
 
 interface Props {
   post: BlogPost;
+  headings?: MarkdownHeading[];
+  prevPost?: BlogPost | null;
+  nextPost?: BlogPost | null;
 }
 
-const { post } = Astro.props;
+const { post, headings = [], prevPost = null, nextPost = null } = Astro.props;
 const { title, date, updateDate, tags, thumbnail, comment } = post.data;
 const description = getExcerpt(post);
+const readingTime = getReadingTime(post.body);
+const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
 const identifier = `/${post.slug}/`;
 const canonicalUrl = new URL(identifier, Astro.site).toString();
 ---
@@ -20,6 +26,7 @@ const canonicalUrl = new URL(identifier, Astro.site).toString();
       <h1 data-pagefind-meta="title">{title}</h1>
       <div class="post-meta">
         <time datetime={date.toISOString()}>{formatDate(date)}</time>
+        <span>&middot; {readingTime} min read</span>
         {updateDate && (
           <span>(Updated {formatDate(updateDate)})</span>
         )}
@@ -32,10 +39,69 @@ const canonicalUrl = new URL(identifier, Astro.site).toString();
         )}
       </div>
     </header>
+
+    {tocHeadings.length > 2 && (
+      <details class="toc" data-pagefind-ignore>
+        <summary>Table of Contents</summary>
+        <ul>
+          {tocHeadings.map((h) => (
+            <li class={`depth-${h.depth}`}>
+              <a href={`#${h.slug}`}>{h.text}</a>
+            </li>
+          ))}
+        </ul>
+      </details>
+    )}
+
     <div class="post-content">
       <slot />
     </div>
   </article>
 
+  {(prevPost || nextPost) && (
+    <nav class="post-nav" aria-label="Post navigation" data-pagefind-ignore>
+      {prevPost ? (
+        <a href={`/${prevPost.slug}/`}>
+          <span class="post-nav-label">&larr; Older</span>
+          <span>{prevPost.data.title}</span>
+        </a>
+      ) : (
+        <span />
+      )}
+      {nextPost ? (
+        <a class="post-nav-next" href={`/${nextPost.slug}/`}>
+          <span class="post-nav-label">Newer &rarr;</span>
+          <span>{nextPost.data.title}</span>
+        </a>
+      ) : (
+        <span />
+      )}
+    </nav>
+  )}
+
   {comment && <Disqus identifier={identifier} url={canonicalUrl} />}
+
+  <script is:inline>
+    document.querySelectorAll('.post-content pre').forEach(function (pre) {
+      if (pre.parentElement && pre.parentElement.classList.contains('code-wrapper')) return;
+      var wrapper = document.createElement('div');
+      wrapper.className = 'code-wrapper';
+      pre.parentNode.insertBefore(wrapper, pre);
+      wrapper.appendChild(pre);
+
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'copy-btn';
+      btn.textContent = 'Copy';
+      btn.addEventListener('click', function () {
+        var code = pre.querySelector('code');
+        var text = (code || pre).innerText;
+        navigator.clipboard.writeText(text).then(function () {
+          btn.textContent = 'Copied!';
+          setTimeout(function () { btn.textContent = 'Copy'; }, 1500);
+        });
+      });
+      wrapper.appendChild(btn);
+    });
+  </script>
 </BaseLayout>

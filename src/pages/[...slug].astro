@@ -4,20 +4,26 @@ import { getSortedPosts, type BlogPost } from '../utils/posts';
 
 export async function getStaticPaths() {
   const posts = await getSortedPosts();
-  return posts.map((post) => ({
+  return posts.map((post, index) => ({
     params: { slug: post.slug },
-    props: { post },
+    props: {
+      post,
+      prevPost: index < posts.length - 1 ? posts[index + 1] : null,
+      nextPost: index > 0 ? posts[index - 1] : null,
+    },
   }));
 }
 
 interface Props {
   post: BlogPost;
+  prevPost: BlogPost | null;
+  nextPost: BlogPost | null;
 }
 
-const { post } = Astro.props;
-const { Content } = await post.render();
+const { post, prevPost, nextPost } = Astro.props;
+const { Content, headings } = await post.render();
 ---
 
-<PostLayout post={post}>
+<PostLayout post={post} headings={headings} prevPost={prevPost} nextPost={nextPost}>
   <Content />
 </PostLayout>
