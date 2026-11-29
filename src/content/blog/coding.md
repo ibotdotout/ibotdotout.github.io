@@ -35,7 +35,7 @@ date: 2015-06-24
 4. [Effective Navigation in Pair Programming](https://www.thoughtworks.com/insights/blog/effective-navigation-in-pair-programming)
 5. [All I really need to know about pair programming I learned in kindergarten](http://www.cs.rice.edu/~mgricken/teaching/402/09-spring/readings/Everything.pdf)
 
-## TDD - [My Talk about TDD](/talks/barcampsk4/)
+## TDD - My Talk about TDD
 
 > One of the ironies of TDD is that it isn't a testing technique (the Cunningham
 Koan). It's an analysis technique, a design technique, really a technique for
